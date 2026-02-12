@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>💘 My Valentine – with moving NO button</title>
+    <!-- Valentine vibe: soft reds, hearts, handwritten feel -->
+    <style>
+        /* GLOBAL RESET & FONTS – iPhone friendly */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffd9e8 0%, #ffb6c1 100%);
+            font-family: 'Segoe UI', 'Helvetica Neue', 'Apple Color Emoji', 'Helvetica', 'Arial', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+            margin: 0;
+            /* iPhone notch friendly */
+            padding-top: env(safe-area-inset-top, 16px);
+            padding-bottom: env(safe-area-inset-bottom, 24px);
+        }
+
+        .card {
+            max-width: 480px;      /* comfortable on iPhone, also iPad */
+            width: 100%;
+            background: rgba(255, 245, 245, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);  /* frosted glass effect, works on iOS */
+            border-radius: 48px 24px 48px 24px;
+            border: 3px solid white;
+            box-shadow: 0 20px 40px rgba(220, 20, 60, 0.25);
+            padding: 28px 24px 40px;
+            text-align: center;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* floating hearts background (subtle) */
+        .card::before {
+            content: "❤️🧡💛💚💙💜🖤🤍";
+            position: absolute;
+            font-size: 34px;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            white-space: nowrap;
+            pointer-events: none;
+            transform: rotate(-8deg) scale(1.5);
+            overflow: hidden;
+        }
+
+        /* your picture frame — valentine style */
+        .photo-frame {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 18px;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; /* organic heart-ish */
+            background: white;
+            padding: 8px;
+            box-shadow: 0 12px 0 rgba(200, 60, 80, 0.2), 0 8px 16px rgba(0,0,0,0.1);
+            border: 3px solid #ff4d6d;
+            transition: transform 0.3s ease;
+        }
+        .photo-frame:hover {
+            transform: scale(1.02);
+        }
+
+        /* Replace this src with YOUR image — change "YOUR_IMAGE_URL.jpg" */
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;      /* keeps aspect ratio, fills frame */
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; /* same as frame */
+            display: block;
+            background: #ffe9f0;    /* placeholder if image fails */
+            border: 2px solid #fff;
+        }
+
+        /* If you don't change the URL, you'll see a cute placeholder message */
+        .photo-frame img[src*="YOUR_IMAGE_URL"] {
+            background: #ffe0e5;
+            object-fit: contain;   /* show broken heart icon alternative */
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #b13b4b;
+            text-shadow: 3px 3px 0 #fff2e9;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            word-break: break-word;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        h1 span {
+            font-size: 2.8rem;
+        }
+
+        .question {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #a12b3a;
+            background: rgba(255, 255, 255, 0.5);
+            display: inline-block;
+            padding: 6px 26px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            margin: 10px 0 30px;
+            border: 2px dashed #ff6b7c;
+        }
+
+        /* BUTTONS – Valentine extravanganza */
+        .button-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            margin-top: 16px;
+            position: relative;
+            min-height: 90px;
+        }
+
+        /* YES button – stays still, big, lovable */
+        .btn-yes {
+            background: linear-gradient(145deg, #ff4d6d, #d43f5e);
+            border: 4px solid #fff0f3;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 14px 32px;
+            border-radius: 80px;
+            box-shadow: 0 10px 0 #871c34, 0 12px 24px rgba(200, 0, 50, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            transition: 0.07s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transform: rotate(-1deg);
+            border: 3px solid #ffe6ec;
+        }
+
+        .btn-yes:hover {
+            transform: scale(0.98) rotate(-1deg);
+            box-shadow: 0 4px 0 #871c34, 0 12px 24px rgba(200,0,50,0.4);
+        }
+
+        .btn-yes:active {
+            transform: scale(0.95) rotate(-1deg);
+        }
+
+        /* ----- THE "NO" BUTTON – moves, impossible to click ----- */
+        .btn-no {
+            position: absolute;      /* allows free movement */
+            left: 60%;             /* initial placement – will be overridden by JS anyway */
+            top: 10px;
+            background: linear-gradient(145deg, #6c757d, #495057);
+            border: 3px solid #f8eef2;
+            color: #ffe6ec;
+            font-size: 1.9rem;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 60px;
+            box-shadow: 0 8px 0 #2b2b2b, 0 12px 24px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.12s;        /* smooth movement, but still dodgy */
+            z-index: 30;
+            white-space: nowrap;
+            border: 2px solid #ffc1cc;
+            will-change: left, top;   /* hint for performance on iPhone */
+            touch-action: none;       /* helps avoid scrolling while touching button */
+        }
+
+        /* mobile-friendly bigger hit area — but it moves anyway! */
+        .btn-no:active {
+            background: #343a40;
+        }
+
+        /* no pseudo-hover — stays slippery */
+
+        /* MESSAGE after YES is clicked */
+        .hidden-message {
+            display: none;
+            font-size: 2rem;
+            margin-top: 28px;
+            background: #fff0f3ee;
+            padding: 24px 12px;
+            border-radius: 90px 20px 90px 20px;
+            color: #c1294b;
+            border: 4px solid white;
+            backdrop-filter: blur(12px);
+            font-weight: 600;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 0 #c05a6b;
+        }
+
+        .show-message {
+            display: block !important;
+        }
+
+        /* valentine confetti hearts (tiny) */
+        .heart-emoji-big {
+            font-size: 2.4rem;
+        }
+
+        /* iPhone SE / small screen adjustments */
+        @media (max-width: 400px) {
+            .card { padding: 20px 16px; }
+            .photo-frame { width: 140px; height: 140px; }
+            .btn-yes { font-size: 1.8rem; padding: 12px 22px; }
+            .btn-no { font-size: 1.7rem; padding: 10px 18px; }
+            .question { font-size: 1.5rem; }
+        }
+
+        /* avoid overflow */
+        img {
+            max-width: 100%;
+            vertical-align: middle;
+        }
+
+        /* for moving button container – relative context */
+        .relative-container {
+            position: relative;
+            width: 100%;
+            min-height: 100px;
+        }
+        /* fine tune button panel on small screen */
+        .button-panel {
+            position: relative;
+        }
+        .btn-yes {
+            z-index: 10;
+        }
+        footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #a1525f;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+
+        <!-- ********** YOUR PHOTO – REPLACE THE SRC ********** -->
+        <!-- IMPORTANT: Change the 'src' attribute to YOUR image URL.
+             You can use a relative path like "me.jpg" or full https link.
+             The frame is valentine-themed.  -->
+        <div class="photo-frame">
+            <img src="https://placekitten.com/300/300?text=YOUR+PHOTO+HERE" 
+                 alt="My Valentine – put your own picture here"
+                 id="valentineImage"
+                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23ffe0e5%22/><text x=%2215%22 y=%2255%22 font-size=%2214%22 fill=%22%23b33b4b%22>❤️ MY PHOTO ❤️</text></svg>'">
+        </div>
+        <!-- ********** REPLACE IMAGE SRC ABOVE ********** -->
+
+        <h1>
+            <span>💝</span> Valentine <span>💝</span>
+        </h1>
+        <div class="question">
+            💘 Be mine? 💘
+        </div>
+
+        <!-- BUTTON ZONE – NO button runs away -->
+        <div class="button-panel" id="buttonPanel">
+            <!-- YES button – always clickable, stationary -->
+            <button class="btn-yes" id="yesBtn">
+                💖 YES! 💖
+            </button>
+
+            <!-- THE NOT-CLICKABLE NO BUTTON – it MOVES -->
+            <button class="btn-no" id="noBtn">
+                💔 NO 💔
+            </button>
+        </div>
+
+        <!-- Hidden love message (shown when YES is clicked) -->
+        <div id="loveMessage" class="hidden-message">
+            💕 YAY! YOU MADE MY HEART FLUTTER! 💕<br>
+            <span style="font-size:3rem;">🥰💘🌸</span>
+        </div>
+
+        <footer style="margin-top:24px;">
+            ✨💋 be my Valentine? (you can only say YES) 💋✨
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ----- GET ELEMENTS -----
+            const noButton = document.getElementById('noBtn');
+            const yesButton = document.getElementById('yesBtn');
+            const buttonPanel = document.getElementById('buttonPanel');
+            const loveMsg = document.getElementById('loveMessage');
+
+            // ----- GLOBAL VARIABLES -----
+            let moveAttempts = 0;          // just for fun
+            const panelRect = buttonPanel.getBoundingClientRect();
+
+            // ----- MAKE "NO" BUTTON IMPOSSIBLE TO CLICK (move on hover / touch / any interaction) -----
+            function moveNoButton() {
+                if (!noButton || !buttonPanel) return;
+
+                // get panel dimensions to keep button inside
+                const panelWidth = buttonPanel.offsetWidth;
+                const panelHeight = buttonPanel.offsetHeight;
+                
+                // button dimensions
+                const btnWidth = noButton.offsetWidth;
+                const btnHeight = noButton.offsetHeight;
+
+                // safety: if button is hidden or panel has size 0, fallback
+                if (panelWidth === 0 || panelHeight === 0) return;
+
+                // --- compute random safe position ---
+                // leave at least 5px margin from edges
+                const maxLeft = Math.max(0, panelWidth - btnWidth - 8);
+                const maxTop = Math.max(0, panelHeight - btnHeight - 8);
+
+                // ensure left and top are never negative; if max values are negative set to 0
+                let newLeft = 0;
+                let newTop = 0;
+
+                if (maxLeft > 0) {
+                    newLeft = Math.floor(Math.random() * maxLeft);
+                }
+                if (maxTop > 0) {
+                    newTop = Math.floor(Math.random() * maxTop);
+                }
+
+                // Apply position (absolute within the relative parent .button-panel)
+                noButton.style.left = newLeft + 'px';
+                noButton.style.top = newTop + 'px';
+
+                // tiny counter to show movement — optional
+                moveAttempts++;
+                console.log('💔 NO button moved! attempt #' + moveAttempts);
+            }
+
+            // ----- EVENT LISTENERS: make NO button FLEE from any interaction -----
+            // Move on mouseover (desktop, also some iPads with mouse)
+            noButton.addEventListener('mouseover', function(e) {
+                e.preventDefault();
+                moveNoButton();
+            });
+
+            // Move on touchstart (iPhone / iPad) – critical to avoid click
+            noButton.addEventListener('touchstart', function(e) {
+                e.preventDefault();      // prevents scrolling and also blocks click
+                moveNoButton();
+                // also prevent any default touch behavior
+                return false;
+            }, { passive: false });
+
+            // Move on click attempt – just in case, also prevents click
+            noButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                moveNoButton();
+                return false;
+            });
+
+            // Additional: on mouse enter (similar to mouseover)
+            noButton.addEventListener('mouseenter', function(e) {
+                moveNoButton();
+            });
+
+            // For pointer devices: move on pointerover 
+            noButton.addEventListener('pointerover', function(e) {
+                // but avoid overkill; still move
+                moveNoButton();
+            });
+
+            // Also when ANY interaction happens near panel we can move – but keep clean: move on touchmove near?
+            // To be super safe: move button when noButton is touched (touchmove)
+            noButton.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                moveNoButton();
+            }, { passive: false });
+
+            // Move also on focus (just for completeness)
+            noButton.addEventListener('focus', function(e) {
+                moveNoButton();
+            });
+
+            // ---- ensure the button starts at a tricky position ----
+            window.addEventListener('load', function() {
+                // initial movement: place NO button far from YES button
+                setTimeout(() => {
+                    moveNoButton();
+                }, 10);
+                // also after resize, reposition to stay inside
+            });
+
+            // reposition on window resize so button doesn't get stuck outside
+            window.addEventListener('resize', function() {
+                moveNoButton();
+            });
+
+            // periodically keep it moving? not needed; but for extra slippery, move every 0.3 sec? no, interaction enough.
+            // however, to be EXTRA sure it's unclickable on iPhone, also move when button is about to be clicked
+            // we already have touchstart and click prevention.
+
+            // ----- YES BUTTON – show Valentine message -----
+            yesButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                // display hidden message with love
+                loveMsg.classList.add('show-message');
+                // also hide the NO button – completely (to celebrate)
+                noButton.style.display = 'none';
+                // optional: disable moving further
+                // also change YES button text?
+                yesButton.innerHTML = '💞 FOREVER 💞';
+                yesButton.disabled = true;   // but keep visible
+                yesButton.style.opacity = '0.9';
+                // also hide footer text maybe? no need.
+            });
+
+            // Also for touch devices, make sure YES click works
+            yesButton.addEventListener('touchstart', function(e) {
+                // no preventDefault because we want click to trigger
+                // but we handle click event anyway. fine.
+            }, { passive: true });
+
+            // --- ensure no accidental context menu / long press on noButton ---
+            noButton.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                moveNoButton();
+                return false;
+            });
+
+            // ---- move button immediately after first paint ----
+            moveNoButton();
+
+            // ---- HARDEN: make sure any attempt to click No fails, move again ----
+            noButton.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                moveNoButton();
+                return false;
+            });
+
+            // also for touch, we already have touchstart
+
+            // FOR iPHONE: prevent zoom when double tapping noButton? not necessary, but add:
+            noButton.style.touchAction = 'pan-y';   // allow vertical pan but button moves anyway
+
+            // reposition button every time parent size changes? use ResizeObserver? not needed, move on events
+
+            // Additional: move NO button if user tries to slide into it
+            document.addEventListener('touchstart', function(e) {
+                // if touch target is not the noButton? but we want only noButton to move? 
+                // To keep natural: only move when interacts with noButton
+            });
+
+            // BUT we also want NO button to run away when YES button is approached? no, but fun anyway.
+            // make it extra: when mouse enters panel, move NO slightly? but we keep simple: only NO's own events
+            // also initial position: set left and top relative to parent
+            // force absolute positioning
+            noButton.style.position = 'absolute';
+            // set initial left/top via style
+            noButton.style.left = '65%';  // fallback if JS fails
+            noButton.style.top = '0px';
+        })();
+    </script>
+
+    <!-- 
+        ██╗  ██╗ █████╗ ██████╗ ██████╗ ██╗   ██╗
+        ██║  ██║██╔══██╗██╔══██╗██╔══██╗╚██╗ ██╔╝
+        ███████║██║  ██║██║  ██║██████╔╝ ╚████╔╝ 
+        ██╔══██║██║  ██║██║  ██║██╔══██╗  ╚██╔╝  
+        ██║  ██║╚█████╔╝██████╔╝██║  ██║   ██║   
+        ╚═╝  ╚═╝ ╚════╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   
+    -->
+    <!-- INSTRUCTION: REPLACE THE IMAGE SRC IN .photo-frame img WITH YOUR OWN PHOTO URL -->
+    <!-- Example: <img src="https://yourdomain.com/myphoto.jpg"> or local "myvalentine.jpg" in same folder -->
+    <!-- The NO button cannot be clicked. It moves on hover / touch. iPhone friendly. -->
+</body>
+</html>
